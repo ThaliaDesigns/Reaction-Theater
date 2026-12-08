@@ -1,0 +1,12 @@
+{
+  "name": "reaction-theater",
+  "version": "1.1.0",
+  "private": true,
+  "description": "WebGL2 chemistry lab with a server-authoritative two-player challenge",
+  "scripts": {
+    "start": "node server/index.cjs",
+    "test": "node tests/chem.test.mjs && node --test tests/multiplayer.test.cjs"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": { "ws": "^8.18.3" }
+}

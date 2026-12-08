@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>反应 · Reaction Theater</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="multiplayer.css">
+</head>
+<body>
+<div class="bg-grid"></div>
+<div id="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
+          <circle cx="11" cy="12" r="5" fill="#176c61" opacity=".9"/>
+          <circle cx="22" cy="19" r="4" fill="#d1864c" opacity=".9"/>
+          <circle cx="10" cy="23" r="2.6" fill="#8aab9d" opacity=".9"/>
+          <path d="M15 13.5 L18.5 17" stroke="#5b8275" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>
+          <path d="M12 17 L10.6 20.4" stroke="#5b8275" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <div class="workspace-label">THE INTERACTIVE CHEMISTRY LAB</div>
+        <h1>反应 <span>Reaction Theater</span></h1>
+        <p>选择物质 · 设定条件 · 看见化学</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="workspace-label">交互化学实验室</span>
+      <div class="status" id="status"><span class="dot"></span>就绪</div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="panel panel-left">
+      <div class="panel-head">
+        <div class="panel-title-wrap"><p class="panel-kicker">01 / MATERIALS</p><h2>物质库</h2></div>
+        <span class="count" id="speciesCount">0</span>
+      </div>
+      <p class="panel-description">选择反应物，开启一次新探索。</p>
+      <div class="search">
+        <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M13.2 13.2 L17 17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <input id="search" type="text" placeholder="搜索名称或化学式" aria-label="搜索物质名称或化学式" autocomplete="off">
+      </div>
+      <div class="tabs" id="catTabs"></div>
+      <div class="species-list" id="speciesList"></div>
+      <div class="tray">
+        <div class="tray-head">
+          <span>已选反应物</span>
+          <span id="selCount">0 / 2</span>
+        </div>
+        <div class="tray-items" id="trayItems">
+          <div class="tray-empty">点击上方物质加入反应</div>
+        </div>
+        <button class="ghost" id="clearBtn" type="button">清空已选</button>
+      </div>
+    </aside>
+
+    <section class="stage" id="stage" aria-label="化学反应交互演示区">
+      <canvas id="gl" aria-label="微观原子与化学键演示，拖动旋转，滚轮缩放"></canvas>
+      <canvas id="macro" aria-label="宏观实验现象演示"></canvas>
+      <canvas id="labels" aria-hidden="true"></canvas>
+
+      <div class="stage-caption">
+        <span class="eyebrow">REACTION SPACE</span>
+        <h2>让变化，在眼前发生。</h2>
+        <p>从微观原子，到宏观现象。</p>
+      </div>
+      <span class="stage-corner tl" aria-hidden="true"></span>
+      <span class="stage-corner tr" aria-hidden="true"></span>
+      <span class="stage-corner bl" aria-hidden="true"></span>
+      <span class="stage-corner br" aria-hidden="true"></span>
+
+      <div class="stage-top">
+        <div class="seg" id="viewTabs">
+          <button type="button" data-view="micro" class="active">微观</button>
+          <button type="button" data-view="macro">宏观</button>
+        </div>
+        <div class="stage-right">
+          <button id="labelBtn" type="button" class="tool on">元素标注</button>
+          <div class="stage-meta" id="stageMeta"></div>
+        </div>
+      </div>
+
+      <div class="atom-tip" id="atomTip"></div>
+
+      <div class="stage-hint" id="stageHint">
+        <div class="hint-ring"></div>
+        <p>在左侧选择物质，设定条件后<br>点击「开始反应」，观察新的变化。</p>
+      </div>
+
+      <div class="stage-legend" aria-label="常见原子颜色示意">
+        <span><i class="atom-h"></i>H 氢</span><span><i class="atom-o"></i>O 氧</span><span><i class="atom-n"></i>N 氮</span>
+      </div>
+      <div class="stage-guide">拖动旋转 <span>·</span> 滚轮缩放 <span>·</span> 悬停识别原子</div>
+
+      <div class="stage-bottom">
+        <div class="playbar">
+          <button id="playBtn" class="icon-btn" type="button" aria-label="播放/暂停">
+            <svg viewBox="0 0 20 20" width="16" height="16"><path d="M6 4 L15 10 L6 16 Z" fill="currentColor"/></svg>
+          </button>
+          <input id="scrub" type="range" min="0" max="1000" value="0" step="1" aria-label="时间轴">
+          <div class="speed" id="speedBtns">
+            <button type="button" data-speed="0.5">0.5×</button>
+            <button type="button" data-speed="1" class="active">1×</button>
+            <button type="button" data-speed="1.5">1.5×</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel panel-right">
+      <div class="panel-head">
+        <div class="panel-title-wrap"><p class="panel-kicker">02 / CONDITIONS</p><h2>反应条件</h2></div>
+        <span class="count" id="condCount">常温</span>
+      </div>
+      <p class="panel-description">设定条件，观察物质如何改变。</p>
+      <div class="conditions" id="conditions"></div>
+
+      <button class="react-btn" id="reactBtn" type="button">
+        <span>开始反应</span>
+        <svg viewBox="0 0 20 20" width="16" height="16"><path d="M4 10 H15 M11 5 L16 10 L11 15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+
+      <div class="result-title"><span>03 / OBSERVATION</span><h3>反应记录</h3></div>
+      <div class="result" id="result">
+        <div class="empty-result">
+          <div class="empty-icon">◌</div>
+          <p>选择物质并设定条件后<br>这里会显示配平后的化学方程式、<br>实验现象与教学注解。</p>
+        </div>
+      </div>
+
+      <div class="panel-foot">
+        <span>WebGL2 · 实时渲染</span>
+        <span id="fps">-- fps</span>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<div id="debug" style="display:none"></div>
+<div id="debugHud" style="position:fixed;left:8px;bottom:8px;z-index:99;font:11px ui-monospace,Consolas,monospace;color:#9fe;background:rgba(0,0,0,.7);padding:5px 7px;border-radius:6px;display:none"></div>
+<div class="error-overlay" id="errorOverlay">  <div class="error-box">
+    <h3>渲染器未能启动</h3>
+    <p id="errorText"></p>
+    <button type="button" onclick="location.reload()">重新加载</button>
+  </div>
+</div>
+
+<script src="src/chem/elements.js"></script>
+<script src="src/chem/ions.js"></script>
+<script src="src/chem/formula.js"></script>
+<script src="src/chem/balance.js"></script>
+<script src="src/chem/species.js"></script>
+<script src="src/chem/geometry.js"></script>
+<script src="src/chem/reactions.js"></script>
+<script src="src/chem/rules.js"></script>
+<script src="src/chem/engine.js"></script>
+<script src="src/gfx/gl.js"></script>
+<script src="src/gfx/micro.js"></script>
+<script src="src/gfx/macro.js"></script>
+<script src="src/app/animation.js"></script>
+<script src="src/app/ui.js"></script>
+<script src="src/app/main.js"></script>
+<script src="src/app/multiplayer.js"></script>
+</body>
+</html>
